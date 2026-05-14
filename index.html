@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wotten - Online Watten</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="brand-block">
+          <div class="suit-mark" aria-hidden="true">
+            <span class="suit green">&spades;</span>
+            <span class="suit gold">&diams;</span>
+            <span class="suit orange">&clubs;</span>
+            <span class="suit red">&hearts;</span>
+          </div>
+          <div>
+            <h1>wotten</h1>
+            <p>Südtiroler Watten im Browser</p>
+          </div>
+        </div>
+        <div class="session-strip">
+          <span id="onlineStats">0 Besucher, 0 Spieler</span>
+          <strong id="sessionName">Nicht angemeldet</strong>
+        </div>
+      </header>
+
+      <nav class="main-nav" aria-label="Hauptnavigation">
+        <button class="nav-button active" data-view="playView">Spielen</button>
+        <button class="nav-button" data-view="lobbyView">Lobby</button>
+        <button class="nav-button" data-view="rulesView">Regeln</button>
+        <button class="nav-button" data-view="profileView">Mein Profil</button>
+      </nav>
+
+      <main>
+        <section class="view active" id="playView" aria-labelledby="playTitle">
+          <div class="table-layout">
+            <aside class="left-panel">
+              <section class="panel">
+                <h2 id="playTitle">Aktuelles Spiel</h2>
+                <p class="current-rule" id="currentGameLabel">Noch keine Lobby gestartet</p>
+                <dl class="meta-list">
+                  <div>
+                    <dt>Spielart</dt>
+                    <dd id="metaMode">-</dd>
+                  </div>
+                  <div>
+                    <dt>Ziel</dt>
+                    <dd id="metaTarget">-</dd>
+                  </div>
+                  <div>
+                    <dt>Spieler</dt>
+                    <dd id="metaPlayers">-</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <section class="panel">
+                <h2>Aktionen</h2>
+                <div class="bid-box">
+                  <span>Momentan geboten</span>
+                  <strong id="bidValue">2</strong>
+                </div>
+                <div class="action-grid">
+                  <button class="primary-button" id="raiseBidButton">Bieten</button>
+                  <button class="plain-button" id="foldButton">Aufgeben</button>
+                  <button class="plain-button" id="newRoundButton">Neue Runde</button>
+                </div>
+              </section>
+            </aside>
+
+            <section class="game-table" aria-label="Spieltisch">
+              <div class="table-felt">
+                <div class="player-seat top-seat" id="seat-1"></div>
+                <div class="player-seat left-seat" id="seat-2"></div>
+                <div class="player-seat right-seat" id="seat-3"></div>
+                <div class="player-seat bottom-seat" id="seat-0"></div>
+
+                <div class="center-stack">
+                  <div class="turn-card" id="trumpCard">
+                    <span>WELI</span>
+                    <strong>VI</strong>
+                  </div>
+                  <div class="played-area" id="playedArea"></div>
+                  <p id="turnStatus">Erstelle eine Lobby oder spiele als Gast.</p>
+                  <strong id="lastEvent">Bereit zum Watten</strong>
+                </div>
+              </div>
+
+              <div class="hand-row" id="handRow" aria-label="Eigene Karten"></div>
+            </section>
+
+            <aside class="right-panel">
+              <section class="panel compact">
+                <div class="tabs">
+                  <button class="tab active" data-tab="pointsTab">Punkte</button>
+                  <button class="tab" data-tab="infoTab">Spielinfos</button>
+                </div>
+                <div class="tab-panel active" id="pointsTab">
+                  <table class="score-table">
+                    <thead>
+                      <tr>
+                        <th>Team 1</th>
+                        <th>Team 2</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td id="teamOneScore">0</td>
+                        <td id="teamTwoScore">0</td>
+                      </tr>
+                      <tr>
+                        <td id="teamOneTricks">0 Stiche</td>
+                        <td id="teamTwoTricks">0 Stiche</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="tab-panel" id="infoTab">
+                  <ul class="info-list" id="infoList"></ul>
+                </div>
+              </section>
+
+              <section class="panel chat-panel">
+                <div class="panel-title-row">
+                <h2>wotten Chat</h2>
+                  <button class="icon-button" id="clearChatButton" title="Chat leeren" aria-label="Chat leeren">X</button>
+                </div>
+                <div class="chat-log" id="chatLog" aria-live="polite"></div>
+                <div class="quick-reactions" aria-label="Schnellreaktionen">
+                  <button>top</button>
+                  <button>ok</button>
+                  <button>ha</button>
+                  <button>!</button>
+                  <button>?</button>
+                  <button>uff</button>
+                </div>
+                <form class="chat-form" id="chatForm">
+                  <input id="chatInput" autocomplete="off" maxlength="160" placeholder="Nachricht an die Lobby" />
+                  <button type="submit">OK</button>
+                </form>
+              </section>
+
+              <section class="panel voice-panel">
+                <div class="panel-title-row">
+                  <h2>Voice Chat</h2>
+                  <span class="voice-state" id="voiceState">Getrennt</span>
+                </div>
+                <div class="voice-controls">
+                  <button class="primary-button" id="joinVoiceButton">Beitreten</button>
+                  <button class="plain-button" id="muteVoiceButton" disabled>Stumm</button>
+                </div>
+                <div class="voice-list" id="voiceList"></div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="lobbyView" aria-labelledby="lobbyTitle">
+          <div class="setup-layout">
+            <section class="setup-panel">
+              <h2 id="lobbyTitle">Einsteigen</h2>
+              <div class="setup-form">
+                <label>
+                  Anzeigename
+                  <input id="displayName" required maxlength="24" value="LettnLuis" />
+                </label>
+                <div class="login-choice">
+                  <label><input type="radio" name="entryMode" value="guest" checked /> Als Gast spielen</label>
+                  <label><input type="radio" name="entryMode" value="account" /> Account erstellen</label>
+                </div>
+                <label class="account-field hidden">
+                  Passwort
+                  <input id="password" type="password" minlength="4" placeholder="mind. 4 Zeichen" />
+                </label>
+                <button class="primary-button wide" type="button" id="openCreateLobby">Lobby erstellen</button>
+                <p class="status-message" id="statusMessage"></p>
+              </div>
+            </section>
+
+            <dialog class="create-dialog" id="createLobbyDialog">
+              <form id="setupForm" class="setup-form">
+                <h2>Regeln fuer die neue Lobby</h2>
+                <label>
+                  Lobbyname
+                  <input id="lobbyName" maxlength="32" value="Feierabend Watten" />
+                </label>
+                <div class="field-grid">
+                  <label>
+                    Spieler
+                    <select id="playerCount">
+                      <option value="2">2 Spieler</option>
+                      <option value="4" selected>4 Spieler</option>
+                    </select>
+                  </label>
+                  <label>
+                    Zielpunkte
+                    <select id="targetPoints">
+                      <option>11</option>
+                      <option selected>15</option>
+                      <option>18</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="field-grid">
+                  <label>
+                    Spielart
+                    <select id="gameMode">
+                      <option value="normal" selected>Normales Watten</option>
+                      <option value="blind">Blindwatten</option>
+                    </select>
+                  </label>
+                  <label>
+                    Weli-Regel
+                    <select id="weliRule">
+                      <option value="trumpf" selected>Weli Trumpf</option>
+                      <option value="schell6">Schell 6</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="checkbox-line">
+                  <input type="checkbox" id="weliGuter" checked />
+                  Guter beim Weli aktiv
+                </label>
+                <label>
+                  Guter-Karte
+                  <select id="weliGuterCard">
+                    <option value="schell-sieben" selected>Schell 7</option>
+                    <option value="weli">Weli</option>
+                  </select>
+                </label>
+                <div class="dialog-actions">
+                  <button class="plain-button" type="button" id="cancelCreateLobby">Abbrechen</button>
+                  <button class="primary-button" type="submit">Bestaetigen</button>
+                </div>
+              </form>
+            </dialog>
+
+            <section class="setup-panel">
+              <h2>Offene Lobbys</h2>
+              <div class="lobby-list" id="lobbyList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="rulesView" aria-labelledby="rulesTitle">
+          <div class="text-layout">
+            <h2 id="rulesTitle">Regeln im Prototyp</h2>
+            <div class="rule-grid">
+              <article>
+                <h3>Normales Watten</h3>
+                <p>Schlag und Trumpf sind sichtbar, Stiche werden direkt gezählt, und ein Gebot startet bei zwei Punkten.</p>
+              </article>
+              <article>
+                <h3>Blindwatten</h3>
+                <p>Trumpf und Schlag bleiben zu Beginn verdeckter. Die Oberfläche markiert die Runde als blind und zeigt weniger Ansage-Information.</p>
+              </article>
+              <article>
+                <h3>Weli</h3>
+                <p>Der Weli kann als Trumpf gelten oder durch Schell 6 ersetzt werden. Optional ist der Guter aktiv, waehlbar als Schell 7 oder Weli.</p>
+              </article>
+              <article>
+                <h3>Spieler 2 oder 4</h3>
+                <p>Die Lobby unterstuetzt zwei oder vier Plaetze. Bei vier Spielern sitzen Partner gegenueber in Team 1 und Team 2.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="profileView" aria-labelledby="profileTitle">
+          <div class="text-layout">
+            <h2 id="profileTitle">Mein Profil</h2>
+            <div class="profile-card">
+              <strong id="profileName">Gast</strong>
+              <span id="profileType">Gastspieler</span>
+              <p id="profileStats">Noch keine abgeschlossenen Spiele.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <button class="sound-toggle" id="soundToggle">Ton an</button>
+        <span>Zuschauer: <strong id="spectators">0</strong></span>
+        <span>Lokaler Prototyp für Online Watten</span>
+      </footer>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
